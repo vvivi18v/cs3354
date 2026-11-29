@@ -1,5 +1,9 @@
 package edu.txst.project;
 
+/**
+ * Manages play on a maze {@link Board}. The engine handles player movement,
+ * counts successful steps, tracks collected coins, and stores the exit location.
+ */
 public class GameEngine {
 	private Board board;
 	private int playerRow;
@@ -116,6 +120,8 @@ public class GameEngine {
 		playerRow = targetRow;
 		playerCol = targetCol;
 		board.setCell(playerRow, playerCol, PLAYER);
+
+		board.stepCounter.increaseSteps();
 
 	}
 	/**

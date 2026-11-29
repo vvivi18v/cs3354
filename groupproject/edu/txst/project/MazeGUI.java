@@ -6,6 +6,10 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.File;
 
+/**
+ * Displays the maze game window. Players can open or reset a level, move
+ * with the arrow keys, and see their step and coin counts.
+ */
 public class MazeGUI extends JFrame {
 	private Board originalBoard;
 	private Board currentBoard;
@@ -15,6 +19,11 @@ public class MazeGUI extends JFrame {
 	private JMenuItem resetItem;
 	private int stepCounter;
 
+
+	/**
+ 	 * Creates the maze window, sets up the Game menu and display panels, and
+	 * registers the arrow-key controls for player movement.
+	 */
 	public MazeGUI() {
 		setTitle("16-Bit Maze");
 		setSize(640, 480); // Adjusted for 10x5 grid with scaling
@@ -48,6 +57,7 @@ public class MazeGUI extends JFrame {
 				// Orange Super Coins count as 3 coins.
 				// This total will also be used for the final score.
 				infoPanel.setInfoCoins(engine.getTotalCoins());
+				infoPanel.setInfoSteps(currentBoard.stepCounter.getSteps());
 				
 
 				// Check for victory
@@ -83,6 +93,10 @@ public class MazeGUI extends JFrame {
 		setJMenuBar(menuBar);
 	}
 
+	/**
+ 	 * Opens a file chooser for a maze CSV file. When the player selects a file,
+ 	 * loads the maze and starts a new game with that layout.
+ 	 */
 	private void openFile() {
 		JFileChooser fileChooser = new JFileChooser(System.getProperty("user.dir"));
 		int result = fileChooser.showOpenDialog(this);
@@ -95,17 +109,25 @@ public class MazeGUI extends JFrame {
 			originalBoard = loader.load(selectedFile.getAbsolutePath());
 			currentBoard = originalBoard.clone();
 			engine = new GameEngine(currentBoard);
+			infoPanel.setInfoSteps(currentBoard.stepCounter.getSteps());
+			infoPanel.setInfoCoins(engine.getTotalCoins());
 
 			resetItem.setEnabled(true);
 			gamePanel.setBoard(currentBoard);
 			gamePanel.repaint();
 		}
 	}
-
+	
+	/**
+	 * Restarts the loaded level using its original layout. This restores the
+	 * player's starting position and resets the step and coin counts to zero.
+	 */
 	private void resetGame() {
 		if (originalBoard != null) {
 			currentBoard = originalBoard.clone();
 			engine = new GameEngine(currentBoard);
+			infoPanel.setInfoSteps(currentBoard.stepCounter.getSteps());
+			infoPanel.setInfoCoins(engine.getTotalCoins());
 			gamePanel.setBoard(currentBoard);
 			gamePanel.repaint();
 		}
@@ -130,19 +152,36 @@ public class MazeGUI extends JFrame {
 			infoCoins = new JLabel("0");
 			this.add(infoCoins);
 		}
+		/**
+		 * Updates the step count shown in the Steps label.
+		 *
+		 * @param remainingSteps the step count to display
+		 */
 
 		public void setInfoSteps(int remainingSteps) {
 			this.infoSteps.setText(Integer.toString(remainingSteps));
 		}
-
+		/**
+		 * Reads the step count from the Steps label.
+		 *
+		 * @return the displayed step count
+		 */
 		public int getInfoSteps() {
 			return Integer.parseInt(this.infoSteps.getText());
 		}
-
+		/**
+		 * Updates the coin total shown in the Coins label.
+		 *
+		 * @param infoCoins the coin total to display
+		 */
 		public void setInfoCoins(int infoCoins) {
 			this.infoCoins.setText(Integer.toString(infoCoins));
 		}
-
+		/**
+		 * Reads the coin total from the Coins label.
+		 *
+		 * @return the displayed coin total
+		 */
 		public int getInfoCoins() {
 			return Integer.parseInt(this.infoCoins.getText());
 		}
@@ -152,7 +191,11 @@ public class MazeGUI extends JFrame {
 	private class GamePanel extends JPanel {
 		private Board board;
 		private final int TILE_SIZE = 64; // Scale up for visibility
-
+		/**
+		 * Sets the maze board that this panel draws.
+		 *
+		 * @param board the maze board to display
+		 */
 		public void setBoard(Board board) {
 			this.board = board;
 		}
@@ -192,6 +235,11 @@ public class MazeGUI extends JFrame {
 		}
 	}
 
+	/**
+	 * Starts the maze game and displays its window on the Swing event dispatch thread.
+	 *
+	 * @param args the command-line arguments supplied at launch
+	 */
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> new MazeGUI().setVisible(true));
 	}
